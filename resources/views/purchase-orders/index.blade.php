@@ -21,7 +21,8 @@
         <p class="text-sm text-slate-500">Orders sent to suppliers, from approval to delivery</p>
     </div>
     @if ($canCreate)
-        <a href="{{ route('purchase-orders.create') }}" class="px-4 py-2 rounded-lg bg-slate-700 text-white text-sm hover:bg-slate-800">+ New Purchase Order</a>
+                <button type="button" onclick="window.dispatchEvent(new CustomEvent('open-add-po'))"
+                class="px-4 py-2 rounded-lg bg-slate-700 text-white text-sm hover:bg-slate-800">+ New Purchase Order</button>
     @endif
 </div>
 
@@ -103,4 +104,8 @@
 </div>
 
 <div class="mt-4">{{ $orders->links() }}</div>
+
+@if ($canCreate)
+    @include('purchase-orders._add-modal')
+@endif
 @endsection

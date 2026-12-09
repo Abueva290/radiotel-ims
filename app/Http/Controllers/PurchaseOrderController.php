@@ -56,6 +56,10 @@ class PurchaseOrderController extends Controller
             'q'          => $filters['q'] ?? '',
             'suppliers'  => Supplier::orderBy('name')->get(),
             'supplierId' => $filters['supplier'] ?? null,
+            // For the "New Purchase Order" pop-up
+            'activeSuppliers' => Supplier::active()->orderBy('name')->get(),
+            'products'        => Product::where('status', 'active')->orderBy('name')->get(),
+            'poNo'            => PurchaseOrder::nextPoNo(),
         ]);
     }
 
@@ -80,22 +84,26 @@ class PurchaseOrderController extends Controller
             'items.*.quantity'   => 'required|integer|min:1',
             'items.*.unit_cost'  => 'required|numeric|min:0',
         ], [
-            'items.required'     => 'Add at least one product to the purchase order.',
-            'supplier_id.exists' => 'The selected supplier is archived or does not exist.',
+            'items.required'              => 'Add at least one product to the purchase order.',
+            'supplier_id.required'        => 'Please select a supplier.',
+            'supplier_id.exists'          => 'The selected supplier is archived or does not exist.',
+            'items.*.product_id.required' => 'Select a product for every item row, or remove the empty row.',
+            'items.*.quantity.min'        => 'Quantity must be at least 1.',
+            'items.*.unit_cost.required'  => 'Enter the unit cost for every item.',
         ]);
 
         $lines = self::combineLines($data['items'], 'unit_cost');
 
         $po = DB::transaction(function () use ($data, $lines, $request) {
             $po = PurchaseOrder::create([
-                'po_no'             => PurchaseOrder::nextPoNo(),
-                'supplier_id'       => $data['supplier_id'],
-                'order_date'        => $data['order_date'],
-                'expected_date'     => $data['expected_date'] ?? null,
-                'remarks'           => $data['remarks'] ?? null,
-                'status'            => 'draft',
-                'total_amount'      => collect($lines)->sum(fn ($l) => $l['quantity'] * $l['price']),
-                'created_by'        => $request->user()->id,
+                'po_no'         => PurchaseOrder::nextPoNo(),
+                'supplier_id'   => $data['supplier_id'],
+                'order_date'    => $data['order_date'],
+                'expected_date' => $data['expected_date'] ?? null,
+                'remarks'       => $data['remarks'] ?? null,
+                'status'        => 'draft',
+                'total_amount'  => collect($lines)->sum(fn ($l) => $l['quantity'] * $l['price']),
+                'created_by'    => $request->user()->id,
             ]);
 
             foreach ($lines as $productId => $line) {
@@ -148,7 +156,7 @@ class PurchaseOrderController extends Controller
     /** Staff / Admin confirm the supplier's delivery against the PO. */
     public function receive(Request $request, PurchaseOrder $purchaseOrder)
     {
-                $data = $request->validate([
+        $data = $request->validate([
             'received_date'  => 'required|date|before_or_equal:today',
             'supplier_dr_no' => 'required|string|max:100',
         ], [], [
