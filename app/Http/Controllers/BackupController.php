@@ -60,7 +60,7 @@ class BackupController extends Controller
             Log::error('Backup failed', ['output' => Artisan::output()]);
 
             return back()->withErrors([
-                'backup' => 'Backup failed. Make sure MySQL is running in XAMPP and DB_DUMP_BINARY_PATH in .env is correct. Details were saved in storage/logs/laravel.log.',
+                'backup' => 'Backup failed. The database copy could not be created. Details were saved in the application log.',
             ]);
         }
 

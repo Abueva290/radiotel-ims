@@ -67,6 +67,8 @@ return [
                 'dump_binary_path' => env('DB_DUMP_BINARY_PATH', ''),
                 'use_single_transaction' => true,
                 'timeout' => 300,
+                // Aiven requires SSL, and its user has no PROCESS privilege
+                'add_extra_option' => trim((env('MYSQL_ATTR_SSL_CA') ? '--ssl-ca='.env('MYSQL_ATTR_SSL_CA').' ' : '').'--no-tablespaces'),
             ],
         ],
 
