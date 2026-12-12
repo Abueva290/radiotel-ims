@@ -81,6 +81,10 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        $ip = $this->header('CF-Connecting-IP')
+            ?? $this->header('True-Client-IP')
+            ?? trim(explode(',', (string) $this->header('X-Forwarded-For', $this->ip()))[0]);
+
+        return Str::transliterate(Str::lower($this->string('email')).'|'.$ip);
     }
 }
