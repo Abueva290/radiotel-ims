@@ -43,7 +43,7 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
                 if (! Auth::attempt($this->only('email', 'password') + ['status' => 'active'], $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
+            RateLimiter::hit($this->throttleKey(), 300);
             \Illuminate\Support\Facades\Log::warning('DEF02 debug', ['key' => $this->throttleKey(), 'attempts' => RateLimiter::attempts($this->throttleKey()), 'ip' => $this->ip(), 'xff' => $this->header('X-Forwarded-For'), 'cf' => $this->header('CF-Connecting-IP'), 'store' => config('cache.default')]);
 
             throw ValidationException::withMessages([
