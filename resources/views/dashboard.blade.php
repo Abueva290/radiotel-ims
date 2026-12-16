@@ -34,7 +34,7 @@
     ];
     $visible = array_filter($cards, fn ($c) => in_array($user->role, $c['roles']));
     // Fewer columns on small screens so the cards don't get squeezed
-    $colClass = [1 => 'grid-cols-1', 2 => 'grid-cols-1 sm:grid-cols-2', 3 => 'grid-cols-1 sm:grid-cols-3', 4 => 'grid-cols-2 xl:grid-cols-4', 5 => 'grid-cols-2 md:grid-cols-3 xl:grid-cols-5', 6 => 'grid-cols-2 md:grid-cols-3 xl:grid-cols-6'][count($visible)] ?? 'grid-cols-1 sm:grid-cols-3';
+    $colClass = [1 => 'grid-cols-1', 2 => 'grid-cols-1 sm:grid-cols-2', 3 => 'grid-cols-1 sm:grid-cols-3', 4 => 'grid-cols-2 xl:grid-cols-4', 5 => 'grid-cols-2 md:grid-cols-3 2xl:grid-cols-5', 6 => 'grid-cols-2 md:grid-cols-3 2xl:grid-cols-6'][count($visible)] ?? 'grid-cols-1 sm:grid-cols-3';
     $showSales = $user->hasRole('admin', 'secretary');
     $showRepairs = $user->hasRole('admin', 'technical_head', 'technician');
 
@@ -63,7 +63,7 @@
                 <p class="text-xs text-slate-500">{{ $card['label'] }}</p>
                 <i class="ti ti-{{ $card['icon'] }} text-lg text-slate-300"></i>
             </div>
-            <p class="text-lg sm:text-2xl font-semibold mt-2 [overflow-wrap:anywhere]">{{ $card['value'] }}</p>
+            <p class="text-base sm:text-2xl font-semibold mt-2 whitespace-nowrap tabular-nums">{{ $card['value'] }}</p>
             <p class="text-xs text-slate-400 mt-1 flex items-center justify-between gap-2">
                 <span class="truncate">{{ $card['note'] }}</span>
                 <i class="ti ti-arrow-right kpi-arrow"></i>
